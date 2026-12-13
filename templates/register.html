@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register — findback.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="fb-auth-shell">
+        <section class="fb-auth-editorial">
+            <div>
+                <div style="font-size:0.78rem; text-transform:uppercase; letter-spacing:0.1em; color:rgba(183,228,215,0.85); font-weight:600;">
+                    Student Registration
+                </div>
+                <h2 style="color:#F5F4EF; font-size:2.15rem; font-weight:700; margin:16px 0 12px; line-height:1.2;">
+                    Join your campus<br>finder's journal.
+                </h2>
+                <p style="color:rgba(245,244,239,0.74); max-width:410px; font-size:0.96rem;">
+                    Your phone number and college email stay private on public listings and are revealed only after ownership verification succeeds.
+                </p>
+            </div>
+
+            <div style="font-size:0.82rem; color:rgba(245,244,239,0.56); border-top:1px solid rgba(245,244,239,0.14); padding-top:16px;">
+                findback. — Smart Campus Lost &amp; Found Matchmaking System
+            </div>
+        </section>
+
+        <main class="fb-auth-panel">
+            <div class="fb-auth-card">
+                <div class="fb-brand" style="margin-bottom:20px;">
+                    <span class="fb-brand-wordmark">findback.</span>
+                    <svg class="fb-brand-flourish" viewBox="0 0 120 12" fill="none" aria-hidden="true">
+                        <path d="M2 8C34 2 76 2 114 7" stroke="#B99643" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M108 3.5L116 7.2L109 10.5" stroke="#B99643" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+
+                <h1 style="font-size:1.38rem; font-weight:700; margin-bottom:4px;">Create your student account</h1>
+                <p style="color:var(--muted-grey); font-size:0.9rem; margin:0 0 20px;">
+                    Lost something? Let's bring it back.
+                </p>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="fb-alerts" style="margin-bottom:16px;">
+                            {% for category, message in messages %}
+                                <div class="fb-alert {{ category }}">{{ message }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                <form method="POST" action="{{ url_for('register') }}">
+                    <div style="margin-bottom:12px;">
+                        <label class="fb-form-label" for="name">Full Name</label>
+                        <input id="name" name="name" type="text" class="fb-input" value="{{ form_data.name }}" placeholder="e.g. Aarav Sharma" required>
+                    </div>
+
+                    <div style="margin-bottom:12px;">
+                        <label class="fb-form-label" for="email">College Email</label>
+                        <input id="email" name="email" type="email" class="fb-input" value="{{ form_data.email }}" placeholder="name@campus.edu" required>
+                    </div>
+
+                    <div style="margin-bottom:12px;">
+                        <label class="fb-form-label" for="phone_number">Phone Number</label>
+                        <input id="phone_number" name="phone_number" type="tel" class="fb-input" value="{{ form_data.phone_number }}" placeholder="+91 98765 01234" required>
+                    </div>
+
+                    <div style="margin-bottom:12px;">
+                        <label class="fb-form-label" for="password">Password (min. 8 characters)</label>
+                        <input id="password" name="password" type="password" class="fb-input" required>
+                    </div>
+
+                    <div style="margin-bottom:18px;">
+                        <label class="fb-form-label" for="confirm_password">Confirm Password</label>
+                        <input id="confirm_password" name="confirm_password" type="password" class="fb-input" required>
+                    </div>
+
+                    <button type="submit" class="fb-btn fb-btn-primary" style="width:100%;">Create Account</button>
+                </form>
+
+                <p style="margin:20px 0 0; text-align:center; font-size:0.88rem; color:var(--muted-grey);">
+                    Already registered? <a href="{{ url_for('login') }}" style="font-weight:600; text-decoration:underline;">Sign in</a>
+                </p>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

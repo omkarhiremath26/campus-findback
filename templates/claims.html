@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+{% block title %}My Claims — findback.{% endblock %}
+
+{% block content %}
+<div class="fb-page-header">
+    <div>
+        <div class="fb-kicker">Ownership Verification &amp; Handover</div>
+        <h1 class="fb-page-title">My Claims</h1>
+        <p class="fb-page-subtitle">Manage verification questions, reveal authorized contact details after approval, and confirm item handovers.</p>
+    </div>
+</div>
+
+<!-- Claims Submitted by Current Student (Claimant) -->
+<section class="fb-surface mb-4">
+    <div class="fb-surface-header">
+        <h2 class="fb-surface-title">
+            <i data-lucide="file-check" style="width:18px;height:18px;"></i>
+            <span>Claims I Submitted (As Owner)</span>
+        </h2>
+    </div>
+
+    {% if claimant_claims %}
+        <div class="d-flex flex-column gap-4">
+            {% for c in claimant_claims %}
+                <article style="border:1px solid var(--border-hairline); border-radius:8px; padding:18px; background:#FAF9F6;">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                        <div>
+                            <div style="font-family:'Manrope',sans-serif; font-weight:700; font-size:1.02rem;">
+                                Claim #{{ c.claim_id }}: {{ c.lost_title }} &harr; {{ c.found_title }}
+                            </div>
+                            <div style="font-size:0.82rem; color:var(--muted-grey);">
+                                Finder: {{ c.finder_name }} &middot; Updated {{ c.updated_at }}
+                            </div>
+                        </div>
+                        <span class="fb-badge {% if c.claim_status in ['VERIFIED', 'AWAITING_HANDOVER', 'COMPLETED'] %}fb-badge-verified{% elif c.claim_status == 'REJECTED' %}fb-badge-rejected{% else %}fb-badge-pending{% endif %}">
+                            {{ c.claim_status | replace('_', ' ') }}
+                        </span>
+                    </div>
+
+                    {% if c.questions %}
+                        <div class="d-flex flex-column gap-2 mb-3">
+                            {% for q in c.questions %}
+                                <div style="padding:12px; background:var(--white); border:1px solid var(--border-hairline); border-radius:6px;">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <span style="font-size:0.78rem; font-weight:600; color:var(--muted-grey);">Finder's Question</span>
+                                        <span class="fb-badge {% if q.verification_status == 'ACCEPTED' %}fb-badge-found{% elif q.verification_status == 'REJECTED' %}fb-badge-rejected{% else %}fb-badge-pending{% endif %}">
+                                            {{ q.verification_status }}
+                                        </span>
+                                    </div>
+                                    <div style="font-weight:600; font-size:0.92rem; margin-bottom:8px;">{{ q.question_text }}</div>
+
+                                    {% if q.claimant_answer %}
+                                        <div style="font-size:0.86rem; color:var(--ink-navy); padding:8px 10px; background:var(--warm-ivory); border-radius:4px;">
+                                            <strong>Your Answer:</strong> {{ q.claimant_answer }}
+                                        </div>
+                                    {% elif q.verification_status == 'ASKED' %}
+                                        <form method="POST" action="{{ url_for('answer_verification', question_id=q.question_id) }}" class="mt-2">
+                                            <label class="fb-form-label" for="ans_{{ q.question_id }}">Your Answer</label>
+                                            <textarea id="ans_{{ q.question_id }}" name="claimant_answer" rows="2" class="fb-textarea mb-2" placeholder="Describe the unique detail accurately..." required></textarea>
+                                            <button type="submit" class="fb-btn fb-btn-primary fb-btn-sm">Submit Answer</button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p style="font-size:0.86rem; color:var(--muted-grey); margin-bottom:10px;">
+                            Waiting for the finder to ask an ownership verification question.
+                        </p>
+                    {% endif %}
+
+                    {% if c.claim_status in ['VERIFIED', 'AWAITING_HANDOVER', 'COMPLETED'] %}
+                        <div style="padding:14px; background:var(--soft-mint-bg); border:1px solid var(--soft-mint); border-radius:6px;" class="mb-2">
+                            <div style="font-family:'Manrope',sans-serif; font-weight:700; font-size:0.9rem; color:#154A39; margin-bottom:4px;">
+                                Verification Accepted — Finder Contact Shared
+                            </div>
+                            <div style="font-size:0.88rem; color:#154A39;">
+                                <strong>{{ c.finder_name }}</strong> &middot;
+                                Email: <strong>{{ c.finder_email }}</strong> &middot;
+                                Phone: <strong>{{ c.finder_phone }}</strong>
+                            </div>
+                        </div>
+
+                        {% if c.claim_status != 'COMPLETED' %}
+                            {% if not c.claimant_confirmed_at %}
+                                <form method="POST" action="{{ url_for('confirm_handover', claim_id=c.claim_id) }}" class="mt-2">
+                                    <button type="submit" class="fb-btn fb-btn-mint fb-btn-sm">
+                                        <i data-lucide="check-circle-2"></i>
+                                        <span>Confirm I Received This Item</span>
+                                    </button>
+                                </form>
+                            {% else %}
+                                <div style="font-size:0.82rem; color:var(--muted-grey);">
+                                    You confirmed handover on {{ c.claimant_confirmed_at }}. Waiting for the finder to confirm too.
+                                </div>
+                            {% endif %}
+                        {% else %}
+                            <div style="font-size:0.82rem; color:#154A39; font-weight:600;">
+                                Handover completed &mdash; both reports are now marked RESOLVED.
+                            </div>
+                        {% endif %}
+                    {% endif %}
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="fb-empty">
+            <div class="fb-empty-icon"><i data-lucide="inbox" style="width:20px;height:20px;"></i></div>
+            <h3>No claims submitted yet</h3>
+            <p>Browse Found Items or check your Lost report's matches to submit a claim.</p>
+        </div>
+    {% endif %}
+</section>
+
+<!-- Claims Received on Found Items (Finder) -->
+<section class="fb-surface">
+    <div class="fb-surface-header">
+        <h2 class="fb-surface-title">
+            <i data-lucide="user-check" style="width:18px;height:18px;"></i>
+            <span>Claims on Items I Found (As Finder)</span>
+        </h2>
+    </div>
+
+    {% if finder_claims %}
+        <div class="d-flex flex-column gap-4">
+            {% for c in finder_claims %}
+                <article style="border:1px solid var(--border-hairline); border-radius:8px; padding:18px; background:#FAF9F6;">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                        <div>
+                            <div style="font-family:'Manrope',sans-serif; font-weight:700; font-size:1.02rem;">
+                                Claim #{{ c.claim_id }}: {{ c.found_title }} &larr; {{ c.lost_title }}
+                            </div>
+                            <div style="font-size:0.82rem; color:var(--muted-grey);">
+                                Claimant: {{ c.claimant_name }} &middot; Updated {{ c.updated_at }}
+                            </div>
+                        </div>
+                        <span class="fb-badge {% if c.claim_status in ['VERIFIED', 'AWAITING_HANDOVER', 'COMPLETED'] %}fb-badge-verified{% elif c.claim_status == 'REJECTED' %}fb-badge-rejected{% else %}fb-badge-pending{% endif %}">
+                            {{ c.claim_status | replace('_', ' ') }}
+                        </span>
+                    </div>
+
+                    {% if c.questions %}
+                        <div class="d-flex flex-column gap-2 mb-3">
+                            {% for q in c.questions %}
+                                <div style="padding:12px; background:var(--white); border:1px solid var(--border-hairline); border-radius:6px;">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <span style="font-size:0.78rem; font-weight:600; color:var(--muted-grey);">Your Question</span>
+                                        <span class="fb-badge {% if q.verification_status == 'ACCEPTED' %}fb-badge-found{% elif q.verification_status == 'REJECTED' %}fb-badge-rejected{% else %}fb-badge-pending{% endif %}">
+                                            {{ q.verification_status }}
+                                        </span>
+                                    </div>
+                                    <div style="font-weight:600; font-size:0.92rem; margin-bottom:6px;">{{ q.question_text }}</div>
+                                    {% if q.answer_text %}
+                                        <div style="font-size:0.8rem; color:var(--muted-grey); margin-bottom:6px;">
+                                            Private expected note: {{ q.answer_text }}
+                                        </div>
+                                    {% endif %}
+
+                                    {% if q.claimant_answer %}
+                                        <div style="font-size:0.86rem; padding:8px 10px; background:var(--warm-ivory); border-radius:4px; margin-bottom:10px;">
+                                            <strong>Claimant's Answer:</strong> {{ q.claimant_answer }}
+                                        </div>
+                                        {% if q.verification_status == 'ANSWERED' %}
+                                            <div class="d-flex gap-2">
+                                                <form method="POST" action="{{ url_for('review_verification', question_id=q.question_id) }}">
+                                                    <input type="hidden" name="decision" value="ACCEPT">
+                                                    <button type="submit" class="fb-btn fb-btn-mint fb-btn-sm">Accept Answer</button>
+                                                </form>
+                                                <form method="POST" action="{{ url_for('review_verification', question_id=q.question_id) }}">
+                                                    <input type="hidden" name="decision" value="REJECT">
+                                                    <button type="submit" class="fb-btn fb-btn-outline fb-btn-sm">Reject Answer</button>
+                                                </form>
+                                            </div>
+                                        {% endif %}
+                                    {% else %}
+                                        <div style="font-size:0.82rem; color:var(--muted-grey);">Waiting for the claimant to reply.</div>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    {% if c.can_ask_question %}
+                        <form method="POST" action="{{ url_for('ask_verification', claim_id=c.claim_id) }}" style="padding:12px; background:var(--white); border:1px solid var(--border-hairline); border-radius:6px;" class="mb-3">
+                            <label class="fb-form-label" for="q_{{ c.claim_id }}">Ask Ownership Verification Question</label>
+                            <input id="q_{{ c.claim_id }}" name="question_text" type="text" class="fb-input mb-2" placeholder="e.g. Does your earbud case have a small scratch near the charging port?" required>
+                            <input name="answer_text" type="text" class="fb-input mb-2" placeholder="Optional private expected answer note (hidden from claimant)">
+                            <button type="submit" class="fb-btn fb-btn-primary fb-btn-sm">Send Verification Question</button>
+                        </form>
+                    {% endif %}
+
+                    {% if c.claim_status in ['VERIFIED', 'AWAITING_HANDOVER', 'COMPLETED'] %}
+                        <div style="padding:14px; background:var(--soft-mint-bg); border:1px solid var(--soft-mint); border-radius:6px;" class="mb-2">
+                            <div style="font-family:'Manrope',sans-serif; font-weight:700; font-size:0.9rem; color:#154A39; margin-bottom:4px;">
+                                Claimant Verified — Coordinate Handover
+                            </div>
+                            <div style="font-size:0.88rem; color:#154A39;">
+                                <strong>{{ c.claimant_name }}</strong> &middot;
+                                Email: <strong>{{ c.claimant_email }}</strong> &middot;
+                                Phone: <strong>{{ c.claimant_phone }}</strong>
+                            </div>
+                        </div>
+
+                        {% if c.claim_status != 'COMPLETED' %}
+                            {% if not c.finder_confirmed_at %}
+                                <form method="POST" action="{{ url_for('confirm_handover', claim_id=c.claim_id) }}" class="mt-2">
+                                    <button type="submit" class="fb-btn fb-btn-mint fb-btn-sm">
+                                        <i data-lucide="check-circle-2"></i>
+                                        <span>Confirm I Returned This Item</span>
+                                    </button>
+                                </form>
+                            {% else %}
+                                <div style="font-size:0.82rem; color:var(--muted-grey);">
+                                    You confirmed handover on {{ c.finder_confirmed_at }}. Waiting for the claimant to confirm receipt.
+                                </div>
+                            {% endif %}
+                        {% else %}
+                            <div style="font-size:0.82rem; color:#154A39; font-weight:600;">
+                                Handover completed &mdash; both reports are now marked RESOLVED.
+                            </div>
+                        {% endif %}
+                    {% endif %}
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="fb-empty">
+            <div class="fb-empty-icon"><i data-lucide="shield" style="width:20px;height:20px;"></i></div>
+            <h3>No incoming claims on your found items</h3>
+            <p>When a student claims an item you found, you can send a private verification question right here.</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Found Items — findback.{% endblock %}
+
+{% block content %}
+<div class="fb-page-header">
+    <div>
+        <div class="fb-kicker">Active Ledger</div>
+        <h1 class="fb-page-title">Found Items</h1>
+        <p class="fb-page-subtitle">Items turned in or found by students on campus. Submit a claim through your matching lost report.</p>
+    </div>
+    <a href="{{ url_for('report_item', type='FOUND') }}" class="fb-btn fb-btn-mint">
+        <i data-lucide="plus"></i>
+        <span>Report Found Item</span>
+    </a>
+</div>
+
+<section class="fb-surface mb-4">
+    <form method="GET" action="{{ url_for('found_items') }}" class="row g-3 align-items-end">
+        <div class="col-md-6">
+            <label class="fb-form-label" for="searchFound">Search title, location, or keyword</label>
+            <input id="searchFound" name="q" type="text" class="fb-input" value="{{ search_q }}" placeholder="e.g. bottle, lab, lanyard">
+        </div>
+        <div class="col-md-4">
+            <label class="fb-form-label" for="catFound">Category</label>
+            <select id="catFound" name="category" class="fb-select">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                    <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="fb-btn fb-btn-primary w-100">Filter</button>
+        </div>
+    </form>
+</section>
+
+{% if items %}
+    <section class="fb-items-grid">
+        {% for item in items %}
+            {% include "_item_card.html" %}
+        {% endfor %}
+    </section>
+{% else %}
+    <div class="fb-empty">
+        <div class="fb-empty-icon"><i data-lucide="package-open" style="width:20px;height:20px;"></i></div>
+        <h3>No found items match your filter</h3>
+        <p>Check back soon or report an item you discovered on campus.</p>
+        <a href="{{ url_for('found_items') }}" class="fb-btn fb-btn-outline fb-btn-sm">Reset Filters</a>
+    </div>
+{% endif %}
+{% endblock %}

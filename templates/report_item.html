@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Report an Item — findback.{% endblock %}
+
+{% block content %}
+<div class="fb-page-header">
+    <div>
+        <div class="fb-kicker">New Journal Entry</div>
+        <h1 class="fb-page-title">Report a Lost or Found Item</h1>
+        <p class="fb-page-subtitle">Add clear keywords so FINDBACK's SQL matchmaking engine can surface relevant campus matches.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <section class="fb-surface">
+            <form method="POST" action="{{ url_for('report_item') }}" enctype="multipart/form-data">
+                <div class="mb-4">
+                    <span class="fb-form-label">Report Type</span>
+                    <div class="fb-type-toggle">
+                        <label class="fb-type-option">
+                            <input type="radio" name="item_type" value="LOST" {% if default_type == 'LOST' %}checked{% endif %}>
+                            <span class="fb-type-label">
+                                <i data-lucide="search" style="width:16px;height:16px;"></i>
+                                <span>I Lost Something</span>
+                            </span>
+                        </label>
+                        <label class="fb-type-option">
+                            <input type="radio" name="item_type" value="FOUND" {% if default_type == 'FOUND' %}checked{% endif %}>
+                            <span class="fb-type-label">
+                                <i data-lucide="package-check" style="width:16px;height:16px;"></i>
+                                <span>I Found Something</span>
+                            </span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-7">
+                        <label class="fb-form-label" for="title">Item Title</label>
+                        <input id="title" name="title" type="text" class="fb-input" value="{{ form_data.title }}" placeholder="e.g. Wireless Earbuds" required>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="fb-form-label" for="category">Category</label>
+                        <select id="category" name="category" class="fb-select" required>
+                            <option value="">Select category...</option>
+                            {% for cat in categories %}
+                                <option value="{{ cat }}" {% if form_data.category == cat %}selected{% endif %}>{{ cat }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-5">
+                        <label class="fb-form-label" for="item_date">Date Lost / Found</label>
+                        <input id="item_date" name="item_date" type="date" class="fb-input" value="{{ form_data.item_date }}" required>
+                    </div>
+                    <div class="col-md-7">
+                        <label class="fb-form-label" for="location">Campus Location</label>
+                        <input id="location" name="location" type="text" class="fb-input" value="{{ form_data.location }}" placeholder="e.g. College Library, 2nd Floor" required>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="fb-form-label" for="description">Description</label>
+                    <textarea id="description" name="description" rows="4" class="fb-textarea" placeholder="Describe visible features. Tip: if you FOUND an item, keep one unique detail private so you can ask about it during ownership verification!" required>{{ form_data.description }}</textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="fb-form-label" for="tagsInput">Keywords / Tags (comma-separated)</label>
+                    <input id="tagsInput" name="tags" type="text" class="fb-input" value="{{ form_data.tags }}" placeholder="e.g. earbuds, wireless, black, charging-case" required>
+                    <div class="fb-help-text">Used directly by SQL JOIN tag matchmaking. Separate keywords with commas.</div>
+                    <div id="tagsPreview" class="fb-tag-list mt-2"></div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="fb-form-label" for="itemImage">Item Photograph (Optional, PNG/JPG/WEBP max 5 MB)</label>
+                    <input id="itemImage" name="image" type="file" class="fb-input" accept=".png,.jpg,.jpeg,.webp">
+                    <div id="imagePreviewBox" style="display:none; margin-top:12px; padding:10px; border:1px solid var(--border-hairline); border-radius:6px; background:#FAF9F6;">
+                        <img id="imagePreviewImg" src="#" alt="Preview" style="max-height:180px; border-radius:4px; display:block; margin-bottom:6px;">
+                        <div id="imageFileInfo" class="fb-help-text"></div>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="fb-btn fb-btn-primary">
+                        <i data-lucide="send"></i>
+                        <span>Submit Report &amp; Find Matches</span>
+                    </button>
+                    <a href="{{ url_for('dashboard') }}" class="fb-btn fb-btn-outline">Cancel</a>
+                </div>
+            </form>
+        </section>
+    </div>
+
+    <div class="col-lg-4">
+        <aside class="fb-surface">
+            <h2 class="fb-surface-title mb-3">
+                <i data-lucide="lightbulb" style="width:18px;height:18px;color:var(--gold-flourish);"></i>
+                <span>Editorial Guidelines</span>
+            </h2>
+            <ul style="padding-left:18px; margin:0; font-size:0.87rem; color:var(--muted-grey); display:grid; gap:10px;">
+                <li><strong>Use specific tags:</strong> Include color, brand, and item type (e.g. <code>casio, calculator, black</code>).</li>
+                <li><strong>Protect finder verification:</strong> If you found an item, avoid mentioning every tiny scratch or lockscreen wallpaper publicly—save one detail for your verification question.</li>
+                <li><strong>Privacy first:</strong> Your email and phone number are never displayed on public listings.</li>
+            </ul>
+        </aside>
+    </div>
+</div>
+{% endblock %}

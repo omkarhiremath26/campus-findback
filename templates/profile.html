@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Profile — findback.{% endblock %}
+
+{% block content %}
+<div class="fb-page-header">
+    <div>
+        <div class="fb-kicker">Student Account</div>
+        <h1 class="fb-page-title">Profile &amp; Contact Settings</h1>
+        <p class="fb-page-subtitle">Your email and phone number are shared strictly with verified claim participants.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <section class="fb-surface">
+            <div class="fb-surface-header">
+                <h2 class="fb-surface-title">Account Information</h2>
+            </div>
+
+            <form method="POST" action="{{ url_for('profile') }}">
+                <div class="mb-3">
+                    <label class="fb-form-label" for="profName">Full Name</label>
+                    <input id="profName" name="name" type="text" class="fb-input" value="{{ user.name }}" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="fb-form-label" for="profEmail">College Email</label>
+                    <input id="profEmail" type="email" class="fb-input" value="{{ user.email }}" disabled>
+                    <div class="fb-help-text">College email is your unique account identifier and cannot be changed.</div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="fb-form-label" for="profPhone">Phone Number</label>
+                    <input id="profPhone" name="phone_number" type="tel" class="fb-input" value="{{ user.phone_number }}" required>
+                </div>
+
+                <button type="submit" class="fb-btn fb-btn-primary">Save Changes</button>
+            </form>
+        </section>
+    </div>
+
+    <div class="col-lg-5">
+        <section class="fb-surface">
+            <div class="fb-surface-header">
+                <h2 class="fb-surface-title">Your Campus Activity</h2>
+            </div>
+            <div class="d-grid gap-3">
+                <div class="d-flex justify-content-between align-items-center p-3" style="background:#FAF9F6; border:1px solid var(--border-hairline); border-radius:6px;">
+                    <span style="color:var(--muted-grey);">Lost Items Reported</span>
+                    <strong style="font-family:'Manrope',sans-serif; font-size:1.2rem;">{{ activity.lost_count }}</strong>
+                </div>
+                <div class="d-flex justify-content-between align-items-center p-3" style="background:#FAF9F6; border:1px solid var(--border-hairline); border-radius:6px;">
+                    <span style="color:var(--muted-grey);">Found Items Reported</span>
+                    <strong style="font-family:'Manrope',sans-serif; font-size:1.2rem;">{{ activity.found_count }}</strong>
+                </div>
+                <div class="d-flex justify-content-between align-items-center p-3" style="background:#FAF9F6; border:1px solid var(--border-hairline); border-radius:6px;">
+                    <span style="color:var(--muted-grey);">Resolved Cases</span>
+                    <strong style="font-family:'Manrope',sans-serif; font-size:1.2rem;">{{ activity.resolved_count }}</strong>
+                </div>
+                <div style="font-size:0.8rem; color:var(--muted-grey);">
+                    Member since {{ user.created_at }}
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

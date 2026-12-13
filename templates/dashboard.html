@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+{% block title %}Overview — findback.{% endblock %}
+
+{% block content %}
+<div class="fb-page-header">
+    <div>
+        <div class="fb-kicker">Campus Overview</div>
+        <h1 class="fb-page-title">Welcome back, {{ user.name }}</h1>
+        <p class="fb-page-subtitle">Lost something? Let's bring it back. Live activity from the campus database.</p>
+    </div>
+    <a href="{{ url_for('report_item') }}" class="fb-btn fb-btn-primary">
+        <i data-lucide="plus"></i>
+        <span>Report an Item</span>
+    </a>
+</div>
+
+<!-- 4 Live Database KPIs -->
+<section class="fb-stats-grid" aria-label="Campus statistics">
+    <div class="fb-stat-card">
+        <div class="fb-stat-top">
+            <span class="fb-stat-label">Active Lost Items</span>
+            <span class="fb-stat-icon terracotta"><i data-lucide="search" style="width:16px;height:16px;"></i></span>
+        </div>
+        <div class="fb-stat-value">{{ stats.active_lost_items }}</div>
+        <div class="fb-stat-foot">Currently awaiting return</div>
+    </div>
+
+    <div class="fb-stat-card">
+        <div class="fb-stat-top">
+            <span class="fb-stat-label">Active Found Items</span>
+            <span class="fb-stat-icon mint"><i data-lucide="package-check" style="width:16px;height:16px;"></i></span>
+        </div>
+        <div class="fb-stat-value">{{ stats.active_found_items }}</div>
+        <div class="fb-stat-foot">Logged by campus finders</div>
+    </div>
+
+    <div class="fb-stat-card">
+        <div class="fb-stat-top">
+            <span class="fb-stat-label">Possible Matches</span>
+            <span class="fb-stat-icon mint"><i data-lucide="sparkles" style="width:16px;height:16px;"></i></span>
+        </div>
+        <div class="fb-stat-value">{{ stats.possible_matches }}</div>
+        <div class="fb-stat-foot">Tag-linked item pairs</div>
+    </div>
+
+    <div class="fb-stat-card">
+        <div class="fb-stat-top">
+            <span class="fb-stat-label">Pending Claims</span>
+            <span class="fb-stat-icon"><i data-lucide="shield-alert" style="width:16px;height:16px;"></i></span>
+        </div>
+        <div class="fb-stat-value">{{ stats.pending_claims }}</div>
+        <div class="fb-stat-foot">Awaiting Q&amp;A verification</div>
+    </div>
+</section>
+
+<!-- Notifications Row: Potential Matches + Pending Verifications -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <section class="fb-surface h-100">
+            <div class="fb-surface-header">
+                <h2 class="fb-surface-title">
+                    <i data-lucide="git-compare" style="width:18px;height:18px;color:#164C3B;"></i>
+                    <span>Potential Match Notifications</span>
+                </h2>
+                <a href="{{ url_for('my_reports') }}" style="font-size:0.82rem; font-weight:600;">My Reports &rarr;</a>
+            </div>
+
+            {% if potential_matches %}
+                <div class="d-flex flex-column gap-3">
+                    {% for m in potential_matches %}
+                        <div style="padding:12px 14px; border:1px solid var(--border-hairline); border-radius:6px; background:#FAF9F6;">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                                <div style="font-weight:600; font-size:0.92rem;">
+                                    Your {{ m.my_type }} "{{ m.my_title }}" &harr; "{{ m.other_title }}"
+                                </div>
+                                <span class="fb-badge fb-badge-found">{{ m.matching_tag_count }} matching keyword{{ 's' if m.matching_tag_count != 1 else '' }}</span>
+                            </div>
+                            <div style="font-size:0.8rem; color:var(--muted-grey); margin-bottom:8px;">
+                                Matched tags: <strong>{{ m.matched_tags }}</strong> &middot; {{ m.other_location }}
+                            </div>
+                            <a href="{{ url_for('item_details', item_id=m.my_item_id) }}" class="fb-btn fb-btn-outline fb-btn-sm">
+                                Review Match
+                            </a>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="fb-empty">
+                    <div class="fb-empty-icon"><i data-lucide="sparkles" style="width:18px;height:18px;"></i></div>
+                    <h3>No match alerts right now</h3>
+                    <p>When your active reports share keywords with opposite-type reports, matches appear here automatically.</p>
+                </div>
+            {% endif %}
+        </section>
+    </div>
+
+    <div class="col-lg-6">
+        <section class="fb-surface h-100">
+            <div class="fb-surface-header">
+                <h2 class="fb-surface-title">
+                    <i data-lucide="message-square-warning" style="width:18px;height:18px;color:var(--terracotta-ink);"></i>
+                    <span>Pending Verification Notifications</span>
+                </h2>
+                <a href="{{ url_for('claims') }}" style="font-size:0.82rem; font-weight:600;">My Claims &rarr;</a>
+            </div>
+
+            {% if pending_verifications %}
+                <div class="d-flex flex-column gap-3">
+                    {% for pv in pending_verifications %}
+                        <div style="padding:12px 14px; border:1px solid var(--border-hairline); border-radius:6px; background:#FAF9F6;">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                                <div style="font-weight:600; font-size:0.92rem;">
+                                    {{ pv.lost_title }} &harr; {{ pv.found_title }}
+                                </div>
+                                <span class="fb-badge fb-badge-pending">{{ pv.claim_status | replace('_', ' ') }}</span>
+                            </div>
+                            <div style="font-size:0.82rem; color:var(--muted-grey); margin-bottom:8px;">
+                                {% if pv.user_role == 'FINDER' %}
+                                    Claim from {{ pv.claimant_name }} — {{ 'Review claimant answer' if pv.latest_vq_status == 'ANSWERED' else 'Ask a verification question' }}
+                                {% else %}
+                                    Your claim on {{ pv.found_title }} — {{ 'Answer finder question' if pv.latest_vq_status == 'ASKED' else 'Awaiting finder review' }}
+                                {% endif %}
+                            </div>
+                            <a href="{{ url_for('claims') }}" class="fb-btn fb-btn-outline fb-btn-sm">Open Claim</a>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="fb-empty">
+                    <div class="fb-empty-icon"><i data-lucide="shield-check" style="width:18px;height:18px;"></i></div>
+                    <h3>No pending verifications</h3>
+                    <p>Verification questions and claim reviews requiring your response will be listed here.</p>
+                </div>
+            {% endif %}
+        </section>
+    </div>
+</div>
+
+<!-- Recent Lost & Found Listings -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <section class="fb-surface h-100">
+            <div class="fb-surface-header">
+                <h2 class="fb-surface-title">Recently Reported Lost Items</h2>
+                <a href="{{ url_for('lost_items') }}" style="font-size:0.82rem; font-weight:600;">View all &rarr;</a>
+            </div>
+            {% if recent_lost %}
+                <div class="d-flex flex-column gap-3">
+                    {% for item in recent_lost %}
+                        <a href="{{ url_for('item_details', item_id=item.item_id) }}" style="display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 12px; border:1px solid var(--border-hairline); border-radius:6px;">
+                            <div>
+                                <div style="font-weight:600; font-size:0.93rem;">{{ item.title }}</div>
+                                <div style="font-size:0.8rem; color:var(--muted-grey);">{{ item.category }} &middot; {{ item.location }} &middot; {{ item.item_date }}</div>
+                            </div>
+                            <span class="fb-badge fb-badge-lost">LOST</span>
+                        </a>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="fb-empty">
+                    <h3>No active lost items</h3>
+                    <p>Lost reports filed by students will appear here.</p>
+                </div>
+            {% endif %}
+        </section>
+    </div>
+
+    <div class="col-lg-6">
+        <section class="fb-surface h-100">
+            <div class="fb-surface-header">
+                <h2 class="fb-surface-title">Recently Reported Found Items</h2>
+                <a href="{{ url_for('found_items') }}" style="font-size:0.82rem; font-weight:600;">View all &rarr;</a>
+            </div>
+            {% if recent_found %}
+                <div class="d-flex flex-column gap-3">
+                    {% for item in recent_found %}
+                        <a href="{{ url_for('item_details', item_id=item.item_id) }}" style="display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 12px; border:1px solid var(--border-hairline); border-radius:6px;">
+                            <div>
+                                <div style="font-weight:600; font-size:0.93rem;">{{ item.title }}</div>
+                                <div style="font-size:0.8rem; color:var(--muted-grey);">{{ item.category }} &middot; {{ item.location }} &middot; {{ item.item_date }}</div>
+                            </div>
+                            <span class="fb-badge fb-badge-found">FOUND</span>
+                        </a>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="fb-empty">
+                    <h3>No active found items</h3>
+                    <p>Found items submitted on campus will appear here.</p>
+                </div>
+            {% endif %}
+        </section>
+    </div>
+</div>
+
+<!-- Recently Resolved Cases -->
+<section class="fb-surface">
+    <div class="fb-surface-header">
+        <h2 class="fb-surface-title">
+            <i data-lucide="check-check" style="width:18px;height:18px;color:#164C3B;"></i>
+            <span>Recently Resolved Cases</span>
+        </h2>
+    </div>
+    {% if resolved_cases %}
+        <div class="table-responsive">
+            <table class="table align-middle mb-0" style="font-size:0.9rem;">
+                <thead>
+                    <tr style="color:var(--muted-grey); font-size:0.78rem; text-transform:uppercase; letter-spacing:0.05em;">
+                        <th>Lost Report</th>
+                        <th>Found Report</th>
+                        <th>Category</th>
+                        <th>Handover Completed</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rc in resolved_cases %}
+                        <tr>
+                            <td class="fw-semibold">{{ rc.lost_title }}</td>
+                            <td>{{ rc.found_title }}</td>
+                            <td>{{ rc.category }}</td>
+                            <td style="color:var(--muted-grey);">{{ rc.updated_at }}</td>
+                            <td><span class="fb-badge fb-badge-resolved">Resolved</span></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="fb-empty">
+            <h3>No resolved handovers yet</h3>
+            <p>Once a verified claim completes physical handover, the resolved case appears here for campus history.</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

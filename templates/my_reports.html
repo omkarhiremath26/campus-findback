@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}My Reports — findback.{% endblock %}
+
+{% block content %}
+<div class="fb-page-header">
+    <div>
+        <div class="fb-kicker">Personal Ledger</div>
+        <h1 class="fb-page-title">My Reports</h1>
+        <p class="fb-page-subtitle">Track the items you have reported and check SQL match suggestions for each active report.</p>
+    </div>
+    <a href="{{ url_for('report_item') }}" class="fb-btn fb-btn-primary">
+        <i data-lucide="plus"></i>
+        <span>New Report</span>
+    </a>
+</div>
+
+{% if my_items %}
+    <div class="fb-surface">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0" style="font-size:0.92rem;">
+                <thead>
+                    <tr style="color:var(--muted-grey); font-size:0.78rem; text-transform:uppercase; letter-spacing:0.05em;">
+                        <th>Type</th>
+                        <th>Item</th>
+                        <th>Location &amp; Date</th>
+                        <th>Tags</th>
+                        <th>Status</th>
+                        <th>Matches</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in my_items %}
+                        <tr>
+                            <td>
+                                <span class="fb-badge {% if item.item_type == 'LOST' %}fb-badge-lost{% else %}fb-badge-found{% endif %}">
+                                    {{ item.item_type }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="fw-semibold">{{ item.title }}</div>
+                                <div style="font-size:0.78rem; color:var(--muted-grey);">{{ item.category }}</div>
+                            </td>
+                            <td>
+                                <div>{{ item.location }}</div>
+                                <div style="font-size:0.78rem; color:var(--muted-grey);">{{ item.item_date }}</div>
+                            </td>
+                            <td>
+                                <div class="fb-tag-list">
+                                    {% for tag in item.tags %}
+                                        <span class="fb-tag">#{{ tag }}</span>
+                                    {% endfor %}
+                                </div>
+                            </td>
+                            <td>
+                                <span class="fb-badge {% if item.status == 'ACTIVE' %}fb-badge-found{% else %}fb-badge-resolved{% endif %}">
+                                    {{ item.status }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if item.status == 'ACTIVE' %}
+                                    <span class="fw-semibold">{{ item.match_count }}</span> potential
+                                {% else %}
+                                    <span style="color:var(--muted-grey);">&mdash;</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <a href="{{ url_for('item_details', item_id=item.item_id) }}" class="fb-btn fb-btn-outline fb-btn-sm">
+                                    Open
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% else %}
+    <div class="fb-empty">
+        <div class="fb-empty-icon"><i data-lucide="folder-open" style="width:20px;height:20px;"></i></div>
+        <h3>You haven't filed any reports yet</h3>
+        <p>Report a lost belonging or log something you found on campus to start matching.</p>
+        <a href="{{ url_for('report_item') }}" class="fb-btn fb-btn-primary fb-btn-sm">Report an Item</a>
+    </div>
+{% endif %}
+{% endblock %}

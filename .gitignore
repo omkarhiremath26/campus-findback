@@ -1,0 +1,17 @@
+# Python / Virtual Environment
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Environment & Secrets
+.env
+
+# User Uploads (keep folder, ignore uploaded files)
+uploads/*
+!uploads/.gitkeep
+
+# IDE / OS
+.vscode/
+.DS_Store
+Thumbs.db

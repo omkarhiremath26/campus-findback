@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — findback.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="fb-auth-shell">
+        <section class="fb-auth-editorial">
+            <div>
+                <div style="font-size:0.78rem; text-transform:uppercase; letter-spacing:0.1em; color:rgba(183,228,215,0.85); font-weight:600;">
+                    Campus Finder's Journal
+                </div>
+                <h2 style="color:#F5F4EF; font-size:2.15rem; font-weight:700; margin:16px 0 12px; line-height:1.2;">
+                    Lost something?<br>Let's bring it back.
+                </h2>
+                <p style="color:rgba(245,244,239,0.74); max-width:410px; font-size:0.96rem;">
+                    A centralized campus ledger where lost belongings meet found reports through tag matching and private ownership verification.
+                </p>
+            </div>
+
+            <div style="display:grid; gap:14px; max-width:420px;">
+                <div style="padding:14px 16px; border:1px solid rgba(245,244,239,0.14); border-radius:8px; background:rgba(255,255,255,0.03);">
+                    <div style="font-family:'Manrope',sans-serif; font-weight:600; color:#B7E4D7; font-size:0.88rem;">1. Report with Keywords</div>
+                    <div style="font-size:0.84rem; color:rgba(245,244,239,0.72); margin-top:2px;">Log where and when an item was lost or found with descriptive tags.</div>
+                </div>
+                <div style="padding:14px 16px; border:1px solid rgba(245,244,239,0.14); border-radius:8px; background:rgba(255,255,255,0.03);">
+                    <div style="font-family:'Manrope',sans-serif; font-weight:600; color:#B7E4D7; font-size:0.88rem;">2. Automatic Tag Matchmaking</div>
+                    <div style="font-size:0.84rem; color:rgba(245,244,239,0.72); margin-top:2px;">SQL matching highlights candidate pairs ranked by shared attributes.</div>
+                </div>
+                <div style="padding:14px 16px; border:1px solid rgba(245,244,239,0.14); border-radius:8px; background:rgba(255,255,255,0.03);">
+                    <div style="font-family:'Manrope',sans-serif; font-weight:600; color:#B7E4D7; font-size:0.88rem;">3. Verify Before Contact Sharing</div>
+                    <div style="font-size:0.84rem; color:rgba(245,244,239,0.72); margin-top:2px;">Private Q&amp;A protects student phone numbers and emails until ownership is confirmed.</div>
+                </div>
+            </div>
+        </section>
+
+        <main class="fb-auth-panel">
+            <div class="fb-auth-card">
+                <div class="fb-brand" style="margin-bottom:20px;">
+                    <span class="fb-brand-wordmark">findback.</span>
+                    <svg class="fb-brand-flourish" viewBox="0 0 120 12" fill="none" aria-hidden="true">
+                        <path d="M2 8C34 2 76 2 114 7" stroke="#B99643" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M108 3.5L116 7.2L109 10.5" stroke="#B99643" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+
+                <h1 style="font-size:1.38rem; font-weight:700; margin-bottom:4px;">Sign in to your account</h1>
+                <p style="color:var(--muted-grey); font-size:0.9rem; margin:0 0 20px;">
+                    Lost something? Let's bring it back.
+                </p>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="fb-alerts" style="margin-bottom:16px;">
+                            {% for category, message in messages %}
+                                <div class="fb-alert {{ category }}">{{ message }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                <form method="POST" action="{{ url_for('login') }}">
+                    <div style="margin-bottom:14px;">
+                        <label class="fb-form-label" for="email">College Email</label>
+                        <input id="email" name="email" type="email" class="fb-input" value="{{ email }}" placeholder="name@campus.edu" required>
+                    </div>
+
+                    <div style="margin-bottom:18px;">
+                        <label class="fb-form-label" for="password">Password</label>
+                        <input id="password" name="password" type="password" class="fb-input" required>
+                    </div>
+
+                    <button type="submit" class="fb-btn fb-btn-primary" style="width:100%;">Sign In</button>
+                </form>
+
+                <p style="margin:20px 0 0; text-align:center; font-size:0.88rem; color:var(--muted-grey);">
+                    New on campus? <a href="{{ url_for('register') }}" style="font-weight:600; text-decoration:underline;">Create a student account</a>
+                </p>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

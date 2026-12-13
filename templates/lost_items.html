@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Lost Items — findback.{% endblock %}
+
+{% block content %}
+<div class="fb-page-header">
+    <div>
+        <div class="fb-kicker">Active Ledger</div>
+        <h1 class="fb-page-title">Lost Items</h1>
+        <p class="fb-page-subtitle">Browse belongings currently reported missing across campus. Reporter contact details remain private.</p>
+    </div>
+    <a href="{{ url_for('report_item', type='LOST') }}" class="fb-btn fb-btn-terracotta">
+        <i data-lucide="plus"></i>
+        <span>Report Lost Item</span>
+    </a>
+</div>
+
+<section class="fb-surface mb-4">
+    <form method="GET" action="{{ url_for('lost_items') }}" class="row g-3 align-items-end">
+        <div class="col-md-6">
+            <label class="fb-form-label" for="searchLost">Search title, location, or keyword</label>
+            <input id="searchLost" name="q" type="text" class="fb-input" value="{{ search_q }}" placeholder="e.g. earbuds, library, casio">
+        </div>
+        <div class="col-md-4">
+            <label class="fb-form-label" for="catLost">Category</label>
+            <select id="catLost" name="category" class="fb-select">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                    <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="fb-btn fb-btn-primary w-100">Filter</button>
+        </div>
+    </form>
+</section>
+
+{% if items %}
+    <section class="fb-items-grid">
+        {% for item in items %}
+            {% include "_item_card.html" %}
+        {% endfor %}
+    </section>
+{% else %}
+    <div class="fb-empty">
+        <div class="fb-empty-icon"><i data-lucide="search-x" style="width:20px;height:20px;"></i></div>
+        <h3>No lost items match your filter</h3>
+        <p>Try clearing your search filter or report a missing belonging.</p>
+        <a href="{{ url_for('lost_items') }}" class="fb-btn fb-btn-outline fb-btn-sm">Reset Filters</a>
+    </div>
+{% endif %}
+{% endblock %}

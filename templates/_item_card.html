@@ -1,0 +1,53 @@
+<article class="fb-item-card">
+    <div class="fb-item-thumb">
+        {% if item.image_path %}
+            <img src="{{ url_for('uploaded_file', filename=item.image_path) }}" alt="{{ item.title }}">
+        {% else %}
+            <div class="fb-item-placeholder">
+                <i data-lucide="image" style="width:24px;height:24px;"></i>
+                <span>No photo attached</span>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="fb-item-body">
+        <div class="fb-item-meta-top">
+            <span class="fb-badge {% if item.item_type == 'LOST' %}fb-badge-lost{% else %}fb-badge-found{% endif %}">
+                {{ item.item_type }}
+            </span>
+            <span class="fb-item-category">{{ item.category }}</span>
+        </div>
+
+        <h2 class="fb-item-title">{{ item.title }}</h2>
+        <p class="fb-item-desc">{{ item.description }}</p>
+
+        <div class="fb-item-facts">
+            <div class="fb-item-fact">
+                <i data-lucide="map-pin"></i>
+                <span>{{ item.location }}</span>
+            </div>
+            <div class="fb-item-fact">
+                <i data-lucide="calendar"></i>
+                <span>{{ item.item_date }}</span>
+            </div>
+        </div>
+
+        {% if item.tags %}
+            <div class="fb-tag-list mb-3">
+                {% for tag in item.tags %}
+                    <span class="fb-tag">#{{ tag }}</span>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="fb-item-footer">
+            <span style="font-size:0.78rem; color:var(--muted-grey);">
+                By {{ item.reporter_name }}
+            </span>
+            <a href="{{ url_for('item_details', item_id=item.item_id) }}" class="fb-btn fb-btn-outline fb-btn-sm">
+                <span>View Details</span>
+                <i data-lucide="arrow-right" style="width:14px;height:14px;"></i>
+            </a>
+        </div>
+    </div>
+</article>

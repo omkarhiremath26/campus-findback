@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }} — findback.{% endblock %}
+
+{% block content %}
+<div class="fb-page-header">
+    <div>
+        <div class="fb-kicker">
+            <a href="{{ url_for('lost_items') if item.item_type == 'LOST' else url_for('found_items') }}" style="color:var(--muted-grey);">
+                &larr; Back to {{ 'Lost Items' if item.item_type == 'LOST' else 'Found Items' }}
+            </a>
+        </div>
+        <h1 class="fb-page-title">{{ item.title }}</h1>
+        <p class="fb-page-subtitle">{{ item.category }} &middot; Reported on {{ item.created_at }}</p>
+    </div>
+    <div class="d-flex gap-2 align-items-center">
+        <span class="fb-badge {% if item.item_type == 'LOST' %}fb-badge-lost{% else %}fb-badge-found{% endif %}">{{ item.item_type }}</span>
+        <span class="fb-badge {% if item.status == 'ACTIVE' %}fb-badge-found{% else %}fb-badge-resolved{% endif %}">{{ item.status }}</span>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-7">
+        <section class="fb-surface h-100">
+            {% if item.image_path %}
+                <div style="margin-bottom:18px; border:1px solid var(--border-hairline); border-radius:6px; overflow:hidden; background:var(--warm-ivory);">
+                    <img src="{{ url_for('uploaded_file', filename=item.image_path) }}" alt="{{ item.title }}" style="width:100%; max-height:340px; object-fit:cover; display:block;">
+                </div>
+            {% endif %}
+
+            <h2 class="fb-surface-title mb-2">Report Description</h2>
+            <p style="margin-bottom:18px; color:var(--ink-navy);">{{ item.description }}</p>
+
+            <div class="row g-3 mb-4" style="font-size:0.88rem;">
+                <div class="col-sm-6">
+                    <div style="color:var(--muted-grey); font-size:0.78rem; text-transform:uppercase; font-weight:600;">Campus Location</div>
+                    <div class="fw-semibold mt-1">{{ item.location }}</div>
+                </div>
+                <div class="col-sm-6">
+                    <div style="color:var(--muted-grey); font-size:0.78rem; text-transform:uppercase; font-weight:600;">Date {{ item.item_type | lower }}</div>
+                    <div class="fw-semibold mt-1">{{ item.item_date }}</div>
+                </div>
+                <div class="col-sm-6">
+                    <div style="color:var(--muted-grey); font-size:0.78rem; text-transform:uppercase; font-weight:600;">Reported By</div>
+                    <div class="fw-semibold mt-1">{{ item.reporter_name }} <span style="font-weight:400; color:var(--muted-grey);">(contact protected)</span></div>
+                </div>
+                <div class="col-sm-6">
+                    <div style="color:var(--muted-grey); font-size:0.78rem; text-transform:uppercase; font-weight:600;">Category</div>
+                    <div class="fw-semibold mt-1">{{ item.category }}</div>
+                </div>
+            </div>
+
+            <div>
+                <div style="color:var(--muted-grey); font-size:0.78rem; text-transform:uppercase; font-weight:600; margin-bottom:8px;">Keywords / Tags</div>
+                <div class="fb-tag-list">
+                    {% for tag in item.tags %}
+                        <span class="fb-tag">#{{ tag }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="col-lg-5">
+        <section class="fb-surface h-100">
+            <h2 class="fb-surface-title mb-3">
+                <i data-lucide="shield-check" style="width:18px;height:18px;"></i>
+                <span>Claim &amp; Ownership Check</span>
+            </h2>
+
+            {% if item.status == 'RESOLVED' %}
+                <div class="fb-alert info">
+                    <span>This item has already been returned and marked <strong>RESOLVED</strong>. Claims are closed.</span>
+                </div>
+            {% elif item.user_id == session.get('user_id') %}
+                <p style="font-size:0.9rem; color:var(--muted-grey);">
+                    This is your {{ item.item_type | lower }} report. Review SQL-suggested matches below, or manage incoming/outgoing claims on your Claims page.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ url_for('claims') }}" class="fb-btn fb-btn-outline">Go to My Claims</a>
+                    <form method="POST" action="{{ url_for('delete_item', item_id=item.item_id) }}" onsubmit="return confirm('Delete this active report?');" style="margin:0;">
+                        <button type="submit" class="fb-btn fb-btn-outline" style="border-color:rgba(213,139,99,0.6); color:var(--terracotta-ink);">Delete Report</button>
+                    </form>
+                </div>
+            {% elif item.item_type == 'FOUND' %}
+                <p style="font-size:0.88rem; color:var(--muted-grey); margin-bottom:14px;">
+                    Think this found item belongs to you? Select your matching active <strong>LOST</strong> report to submit a claim for finder Q&amp;A verification.
+                </p>
+                {% if my_active_lost %}
+                    <form method="POST" action="{{ url_for('submit_claim') }}">
+                        <input type="hidden" name="found_item_id" value="{{ item.item_id }}">
+                        <div class="mb-3">
+                            <label class="fb-form-label" for="lost_item_id">Your Lost Report</label>
+                            <select id="lost_item_id" name="lost_item_id" class="fb-select" required>
+                                <option value="">Choose your lost item...</option>
+                                {% for lost in my_active_lost %}
+                                    <option value="{{ lost.item_id }}">{{ lost.title }} ({{ lost.item_date }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <button type="submit" class="fb-btn fb-btn-primary w-100">
+                            <i data-lucide="send"></i>
+                            <span>Submit Claim Request</span>
+                        </button>
+                    </form>
+                {% else %}
+                    <div class="fb-empty" style="padding:20px;">
+                        <p style="margin-bottom:12px;">You need an active <strong>LOST</strong> report before submitting a claim.</p>
+                        <a href="{{ url_for('report_item', type='LOST') }}" class="fb-btn fb-btn-primary fb-btn-sm">Report Lost Item First</a>
+                    </div>
+                {% endif %}
+            {% else %}
+                <p style="font-size:0.88rem; color:var(--muted-grey);">
+                    Found something matching this lost report? Submit a <strong>FOUND</strong> report with matching tags so the owner can verify and claim it.
+                </p>
+                <a href="{{ url_for('report_item', type='FOUND') }}" class="fb-btn fb-btn-mint">Report Found Item</a>
+            {% endif %}
+        </section>
+    </div>
+</div>
+
+<!-- Automatic SQL Tag Matches -->
+<section class="fb-surface">
+    <div class="fb-surface-header">
+        <h2 class="fb-surface-title">
+            <i data-lucide="sparkles" style="width:18px;height:18px;color:#164C3B;"></i>
+            <span>SQL-Based Potential Matches</span>
+        </h2>
+        <span style="font-size:0.8rem; color:var(--muted-grey);">Ranked by matching tags, category &amp; date proximity</span>
+    </div>
+
+    {% if matches %}
+        <div class="d-flex flex-column gap-3">
+            {% for m in matches %}
+                <div style="padding:16px; border:1px solid var(--border-hairline); border-radius:8px; background:#FAF9F6;">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                        <div>
+                            <span class="fb-badge {% if m.matched_type == 'LOST' %}fb-badge-lost{% else %}fb-badge-found{% endif %} me-1">
+                                {{ m.matched_type }}
+                            </span>
+                            <strong style="font-family:'Manrope',sans-serif; font-size:1.02rem;">{{ m.matched_title }}</strong>
+                        </div>
+                        <span class="fb-badge fb-badge-verified">
+                            {{ m.matching_tag_count }} matching keyword{{ 's' if m.matching_tag_count != 1 else '' }}
+                        </span>
+                    </div>
+
+                    <div style="font-size:0.84rem; color:var(--muted-grey); margin-bottom:10px;">
+                        {{ m.category }} &middot; {{ m.location }} &middot; {{ m.item_date }}
+                        {% if m.same_category %}
+                            &middot; <strong style="color:#164C3B;">Same category</strong>
+                        {% endif %}
+                        &middot; {{ m.date_diff_days }} day{{ 's' if m.date_diff_days != 1 else '' }} apart
+                    </div>
+
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div class="fb-tag-list">
+                            {% for tag in m.matched_tags.split(', ') %}
+                                <span class="fb-tag matched">#{{ tag }}</span>
+                            {% endfor %}
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <a href="{{ url_for('item_details', item_id=m.matched_item_id) }}" class="fb-btn fb-btn-outline fb-btn-sm">
+                                View Report
+                            </a>
+                            {% if item.status == 'ACTIVE' and item.item_type == 'LOST' and item.user_id == session.get('user_id') and m.matched_type == 'FOUND' %}
+                                <form method="POST" action="{{ url_for('submit_claim') }}" style="margin:0;">
+                                    <input type="hidden" name="lost_item_id" value="{{ item.item_id }}">
+                                    <input type="hidden" name="found_item_id" value="{{ m.matched_item_id }}">
+                                    <button type="submit" class="fb-btn fb-btn-primary fb-btn-sm">Submit Claim</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="fb-empty">
+            <div class="fb-empty-icon"><i data-lucide="git-compare" style="width:20px;height:20px;"></i></div>
+            <h3>No opposite-type tag matches yet</h3>
+            <p>Matches appear automatically as soon as an active opposite-type report shares one or more keywords.</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}
